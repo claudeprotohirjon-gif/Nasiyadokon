@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nasiya">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>Nasiya Daftar</title>
+<style>
+:root{--bg:#F1F5F4;--card:#fff;--ink:#14201D;--mut:#5C6E69;--line:#E1E8E6;--brand:#0F766E;--brand2:#0B5F58;--brandbg:#E3F3F0;--debt:#C2410C;--debtbg:#FFEFE6;--pay:#15803D;--paybg:#E4F5EA;--warn:#B45309;--warnbg:#FEF3C7;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.hide{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+/* yuqori panel */
+.bar{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.bar .bi{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar h1{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .ib{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
+.bar .ib:active{background:rgba(255,255,255,.3)}
+.logo{width:34px;height:34px;flex:none}
+/* kartalar */
+.card{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(15,60,50,.06);margin-top:12px}
+.stats{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:0 1px 2px rgba(15,60,50,.06)}
+.stat .l{font-size:13px;color:var(--mut)}
+.stat .v{font-size:26px;font-weight:800;margin-top:2px;letter-spacing:-.5px}
+.stat .v small{font-size:14px;font-weight:600;color:var(--mut);margin-left:3px}
+.stat.owed .v{color:var(--debt)}
+.sec{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin:18px 4px 6px}
+/* qidiruv */
+.search{position:relative;margin-top:12px}
+.search input{width:100%;height:50px;border-radius:14px;border:2px solid var(--line);background:#fff;padding:0 44px 0 44px;font-size:16px}
+.search input:focus{outline:none;border-color:var(--brand)}
+.search .ic{position:absolute;left:14px;top:13px;font-size:20px;opacity:.6;pointer-events:none}
+.search .x{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:10px;font-size:22px;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:14px;font-weight:600;color:var(--mut)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sortrow{display:flex;justify-content:space-between;align-items:center;margin:6px 4px 0;font-size:13px;color:var(--mut)}
+.sortrow select{border:0;background:none;font-weight:700;color:var(--brand);padding:4px}
+/* mijoz qatori */
+.list{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 2px rgba(15,60,50,.06);width:100%;text-align:left}
+.row:active{background:#F7FAF9}
+.av{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#fff}
+.row .mid{flex:1;min-width:0}
+.row .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .sub{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .amt{font-weight:800;font-size:17px;white-space:nowrap;text-align:right}
+.row .amt small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.amt.debt,.debtc{color:var(--debt)}.amt.pay,.payc{color:var(--pay)}.amt.zero{color:var(--mut)}
+.bell{font-size:12px;margin-left:4px}
+.empty{text-align:center;color:var(--mut);padding:34px 16px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(18px + env(safe-area-inset-bottom));height:56px;padding:0 22px;border-radius:28px;background:var(--brand);color:#fff;font-weight:700;font-size:16px;box-shadow:0 6px 18px rgba(15,118,110,.45);display:flex;align-items:center;gap:8px;z-index:15}
+.fab:active{background:var(--brand2)}
+/* bugungi eslatmalar */
+.due{border:2px solid #F5C77E;background:var(--warnbg)}
+.due h3{margin:0 0 8px;font-size:15px;color:var(--warn)}
+.dr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(180,83,9,.18)}
+.dr:first-of-type{border-top:0}
+.dr .mid{flex:1;min-width:0}
+.dr .nm{font-weight:700}
+.dr .sub{font-size:13px;color:#7C4A0B}
+.mini{height:38px;min-width:38px;padding:0 10px;border-radius:10px;background:#fff;border:1.5px solid #E7C48A;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);text-decoration:none;gap:4px}
+.mini.ok{background:var(--pay);border-color:var(--pay);color:#fff}
+/* tugmalar, formalar */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;font-weight:700;font-size:16px;width:100%;background:var(--brand);color:#fff;text-decoration:none}
+.btn:active{filter:brightness(.92)}
+.btn[disabled]{opacity:.55}
+.btn.debt{background:var(--debt)}.btn.pay{background:var(--pay)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.sm{height:42px;font-size:15px;border-radius:12px}
+.btn.danger{background:#fff;color:#B91C1C;border:2px solid #F3C7C7}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.l{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:14px 2px 6px}
+.in{width:100%;height:50px;border-radius:12px;border:2px solid var(--line);background:#fff;padding:0 14px;font-size:17px}
+textarea.in{height:auto;min-height:72px;padding:10px 14px;resize:vertical}
+.in:focus{outline:none;border-color:var(--brand)}
+.in.big{height:62px;font-size:26px;font-weight:800;letter-spacing:-.3px}
+.pf{position:relative}.pf span{position:absolute;left:14px;top:13px;font-size:17px;color:var(--mut);pointer-events:none}.pf .in{padding-left:60px}
+.hint{font-size:13px;color:var(--mut);margin:6px 2px 0}
+.err{background:#FDECEC;color:#B91C1C;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#E8EFED;padding:4px;border-radius:12px}
+.seg button{height:42px;border-radius:9px;font-weight:700;color:var(--mut);font-size:14px}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg button[disabled]{opacity:.45}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+/* mijoz kartochkasi */
+.hero{background:var(--card);border-radius:var(--r);padding:16px;margin-top:12px;box-shadow:0 1px 2px rgba(15,60,50,.06)}
+.hero .big{font-size:36px;font-weight:800;letter-spacing:-1px;margin:2px 0 0}
+.hero .big small{font-size:16px;font-weight:600;color:var(--mut);margin-left:4px}
+.hero .lbl{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.contact{display:flex;gap:8px;margin-top:12px}
+.remcard{display:flex;gap:10px;align-items:center;background:var(--brandbg);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.remcard .mini{border-color:#B7D8D2}.remcard.bad{background:#FDECEC}.remcard.bad .mini{border-color:#F0BFBF}.remcard .t{flex:1;min-width:0}.remcard b{display:block}
+.hrow{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}
+.hrow .ic{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.hrow .ic.d{background:var(--debtbg);color:var(--debt)}.hrow .ic.p{background:var(--paybg);color:var(--pay)}
+.hrow .mid{flex:1;min-width:0}.hrow .a{font-weight:800}.hrow .n{font-size:13px;color:var(--mut);word-break:break-word}
+.hrow.void .a{text-decoration:line-through;color:var(--mut)}
+.hrow .del{width:34px;height:34px;border-radius:9px;color:var(--mut);font-size:18px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:#EEF2F1;color:var(--mut);margin-left:6px}
+/* auth */
+.auth{max-width:420px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 18px 30px;text-align:center}
+.auth .logo{width:84px;height:84px;margin:0 auto 6px;display:block;border-radius:22px;box-shadow:0 8px 22px rgba(15,118,110,.35)}
+.auth h1{margin:8px 0 2px;font-size:26px}.auth .tag2{color:var(--mut);margin-bottom:18px}
+.auth form{text-align:left}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#E3EBE9;padding:4px;border-radius:14px;margin-bottom:6px}
+.tabs button{height:44px;border-radius:11px;font-weight:700;color:var(--mut)}.tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.langs{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.langs button{padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--mut);border:1.5px solid var(--line);background:#fff}.langs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.install{margin-top:14px}
+.note{background:var(--warnbg);color:#7C4A0B;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px;text-align:left}
+/* sheet */
+#back{position:fixed;inset:0;background:rgba(10,25,22,.5);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#back.open{display:flex}
+#sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;max-height:94vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+@media(min-width:700px){#back{align-items:center}#sheet{border-radius:22px}}
+#sheet h2{margin:0 0 4px;font-size:20px}
+#sheet .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+#sheet .cl{width:38px;height:38px;border-radius:10px;font-size:22px;color:var(--mut)}
+.sp{height:14px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.kv:first-of-type{border-top:0}.kv b{text-align:right}
+.shop{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:left}.shop:first-child{border-top:0}
+.pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--brandbg);color:var(--brand)}.pill.r{background:#FDECEC;color:#B91C1C}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#14201D;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:min(92vw,480px);text-align:center;font-size:15px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.spin{display:flex;justify-content:center;padding:60px}.spin i{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--brand);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0F766E"/><g transform="translate(96 84)"><rect x="22" y="14" width="256" height="304" rx="26" fill="#F4FBF9"/><rect x="22" y="14" width="46" height="304" rx="22" fill="#CDEBE5"/><rect x="96" y="76" width="148" height="16" rx="8" fill="#0F766E" opacity=".9"/><rect x="96" y="120" width="148" height="16" rx="8" fill="#0F766E" opacity=".55"/><rect x="96" y="164" width="104" height="16" rx="8" fill="#0F766E" opacity=".55"/><path d="M214 14h46v108l-23-20-23 20z" fill="#F59E0B"/><circle cx="214" cy="248" r="38" fill="#0F766E"/><path d="M214 228v40M194 248h40" stroke="#F4FBF9" stroke-width="11" stroke-linecap="round"/></g></symbol></svg>
+<div id="app"><div class="spin"><i></i></div></div>
+<div id="toast"></div>
+<div id="back"><div id="sheet"></div></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+'use strict';
+var tg = window.Telegram && window.Telegram.WebApp;
+var MON = { uz: ['yan','fev','mar','apr','may','iyun','iyul','avg','sen','okt','noy','dek'], ru: ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'] };
+var T = {
+uz: {
+  tag: "Do'kon nasiyalarini oson yuriting", login_t: 'Kirish', reg_t: "Ro'yxatdan o'tish", f_login: 'Login', f_pass: 'Parol', f_shop: "Do'kon nomi", f_shop_ph: "Masalan: Ali do'koni",
+  f_shopphone: "Do'kon telefoni", hint_shopphone: "SMS matnida ko'rinadi (ixtiyoriy)", btn_login: 'Kirish', btn_reg: "Ro'yxatdan o'tish", login_hint: "Login: kichik lotin harflari, raqam, nuqta (kamida 3 ta)", pass_hint: 'Parol kamida 6 belgi',
+  install: "Ilova sifatida o'rnatish", ios_hint: "iPhone: pastdagi «Ulashish» tugmasini bosib, «Bosh ekranga qo'shish»ni tanlang", tg_unlinked: "Bu Telegram hali daftarga ulanmagan. Login bilan kiring, keyin Profil → «Telegramga ulash»ni bosing",
+  total_owed: 'Jami nasiya', debtors: 'Qarzdorlar', cust_n: 'mijoz', search_ph: 'Mijozni qidiring: ism yoki raqam', f_all: 'Hammasi', f_debt: 'Qarzdorlar', f_rem: 'Eslatmali',
+  s_debt: "Qarz bo'yicha", s_name: "Ism bo'yicha", s_recent: 'Oxirgi harakat', empty_t: "Hali mijoz yo'q", empty_d: "Birinchi mijozni qo'shing va nasiyalarni yozib boring", nofound: 'Hech narsa topilmadi',
+  add_cust: "Mijoz qo'shish", today_rem: 'Bugungi eslatmalar', call: "Qo'ng'iroq", sms: 'SMS', done: 'Bajarildi', retry: 'Qayta urinish', sms_failed: 'SMS yuborilmadi',
+  why_quota: 'SMS limiti tugadi', why_nophone: "telefon raqam yo'q", why_nodebt: "qarz yo'q", why_gone: "mijoz o'chirilgan", why_off: 'SMS xizmati ulanmagan', why_cfg: "SMS sozlamasi to'liq emas",
+  c_debt: 'Nasiya', c_clear: "Qarz yo'q", c_prepaid: "Oldindan to'langan", b_debt: "+ Nasiya qo'shish", b_pay: "− To'lov (ayirish)", hist: 'Tarix', nohist: "Hali yozuv yo'q", voided: 'bekor', void_q: "Bu yozuvni bekor qilasizmi? Qoldiq qayta hisoblanadi.", bal_after: 'qoldiq',
+  t_debt: "Nasiya qo'shish", t_pay: "To'lov qabul qilish", amount: 'Summa', sum: "so'm", pay_all: 'Hammasi', note: 'Izoh (ixtiyoriy)', note_debt: "Masalan: un, yog'", note_pay: 'Masalan: naqd',
+  remind: 'Eslatma', r_none: "Yo'q", r_days: function(n){ return n + ' kun'; }, r_date: 'Sana', r_sms: 'Mijozga SMS', r_me: 'Menga eslatma', r_sms_off: 'SMS xizmati ulanmagan', r_need_phone: "Mijozning raqami yo'q: SMS ketmaydi",
+  r_note_sms: "Sana kelganda mijozga SMS ketadi (agar qarzi hali bo'lsa).", r_note_me: "Sana kelganda ilovada va Telegramda eslatma chiqadi.", save: 'Saqlash', cancel: 'Bekor qilish', overpay_q: "To'lov qarzdan ko'p. Ortiqchasi avans bo'lib qoladi. Davom etasizmi?",
+  rem_none: "Eslatma qo'yilmagan", rem_set: "Eslatma qo'yish", rem_change: "O'zgartirish", rem_cancel: "Olib tashlash", rem_cancel_q: "Eslatmani olib tashlaysizmi?", rem_p_sms: 'SMS yuboriladi', rem_p_me: 'Sizga eslatiladi', rem_sent: 'SMS yuborildi', rem_test: 'Sinov (SMS ketmadi)', rem_due: 'Eslatma vaqti keldi', rem_failed: 'SMS yuborilmadi', rem_retry: 'Qayta urinadi',
+  c_new: 'Yangi mijoz', c_edit: 'Mijozni tahrirlash', c_name: 'Ism', c_name_ph: 'Masalan: Karim aka', c_phone: 'Telefon', c_note: 'Izoh', c_note_ph: "Masalan: qo'shni, Chilonzor", c_del: "Mijozni o'chirish", c_del_q: "Mijozni o'chirasizmi?", c_dup: 'Bu raqam allaqachon mavjud', c_open: 'Ochish',
+  p_title: 'Profil', p_save: 'Saqlash', p_pass: "Parolni o'zgartirish", p_old: 'Eski parol', p_new: 'Yangi parol', p_changed: "Parol o'zgardi", tg: 'Telegram', tg_on: 'ulangan', tg_off: 'ulanmagan', tg_connect: 'Telegramga ulash', tg_test: 'Sinov xabari', tg_unlink: 'Uzish', tg_wait: 'Telegram ochilmoqda...', tg_ok: 'Telegram ulandi', tg_sent: 'Xabar yuborildi', tg_hint: 'Eslatmalar va SMS natijasi Telegramga ham keladi.', tg_unlink_q: 'Telegramni uzasizmi?',
+  p_sms: 'SMS xizmati', sms_off: 'ulanmagan', sms_test: 'sinov rejimi (SMS ketmaydi)', sms_on: 'ulangan', sms_used: function(u, q){ return 'Bu oy: ' + u + ' / ' + q; }, p_export: 'Ma\'lumotni yuklab olish (CSV)', p_logout: 'Chiqish', logout_q: 'Chiqasizmi?', p_saved: 'Saqlandi', p_privacy: "Mijozlar va summalar faqat sizga ko'rinadi.",
+  a_title: 'Administrator', a_shops: "Do'konlar", a_sms_month: 'Bu oy SMS', a_quota: 'SMS limiti (oyiga)', a_block: 'Bloklash', a_unblock: 'Blokdan chiqarish', a_newpass: 'Yangi parol', a_set_pass: "Parolni o'rnatish", a_cust: 'mijoz', a_txn: 'yozuv', a_blocked: 'bloklangan', a_none: "Hali do'kon yo'q", a_provider: 'SMS rejimi',
+  net: 'Tarmoq xatosi. Qayta urining', ok: 'Tayyor', added: "Qo'shildi", paid: "To'lov yozildi", removed: 'Bekor qilindi', rem_saved: "Eslatma qo'yildi", rem_removed: 'Eslatma olib tashlandi', exit_dup: 'Ochish', back: 'Orqaga', sms_greet: function(n, shop, amt, ph){ return 'Hurmatli ' + n + "! " + shop + " do'konida " + amt + " so'm nasiyangiz bor. Iltimos, to'lovni amalga oshiring." + (ph ? ' Tel: +' + ph : ''); }, ago_today: 'bugun'
+},
+ru: {
+  tag: 'Ведите долги покупателей легко', login_t: 'Вход', reg_t: 'Регистрация', f_login: 'Логин', f_pass: 'Пароль', f_shop: 'Название магазина', f_shop_ph: 'Например: Магазин Али',
+  f_shopphone: 'Телефон магазина', hint_shopphone: 'Будет указан в тексте SMS (необязательно)', btn_login: 'Войти', btn_reg: 'Зарегистрироваться', login_hint: 'Логин: маленькие латинские буквы, цифры, точка (от 3 символов)', pass_hint: 'Пароль не короче 6 символов',
+  install: 'Установить как приложение', ios_hint: 'iPhone: нажмите «Поделиться» внизу и выберите «На экран Домой»', tg_unlinked: 'Этот Telegram ещё не подключён. Войдите по логину, затем Профиль → «Подключить Telegram»',
+  total_owed: 'Всего долгов', debtors: 'Должники', cust_n: 'клиентов', search_ph: 'Поиск клиента: имя или номер', f_all: 'Все', f_debt: 'Должники', f_rem: 'С напоминанием',
+  s_debt: 'По долгу', s_name: 'По имени', s_recent: 'По активности', empty_t: 'Клиентов пока нет', empty_d: 'Добавьте первого клиента и записывайте долги', nofound: 'Ничего не найдено',
+  add_cust: 'Добавить клиента', today_rem: 'Напоминания на сегодня', call: 'Позвонить', sms: 'SMS', done: 'Готово', retry: 'Повторить', sms_failed: 'SMS не отправлено',
+  why_quota: 'лимит SMS исчерпан', why_nophone: 'нет номера телефона', why_nodebt: 'долга нет', why_gone: 'клиент удалён', why_off: 'SMS-сервис не подключён', why_cfg: 'SMS настроен не полностью',
+  c_debt: 'Долг', c_clear: 'Долга нет', c_prepaid: 'Переплата', b_debt: '+ Записать долг', b_pay: '− Оплата (вычесть)', hist: 'История', nohist: 'Записей пока нет', voided: 'отмена', void_q: 'Отменить эту запись? Остаток пересчитается.', bal_after: 'остаток',
+  t_debt: 'Записать долг', t_pay: 'Принять оплату', amount: 'Сумма', sum: 'сум', pay_all: 'Всё', note: 'Заметка (необязательно)', note_debt: 'Например: мука, масло', note_pay: 'Например: наличные',
+  remind: 'Напоминание', r_none: 'Нет', r_days: function(n){ return n + ' дн.'; }, r_date: 'Дата', r_sms: 'SMS клиенту', r_me: 'Напомнить мне', r_sms_off: 'SMS-сервис не подключён', r_need_phone: 'Нет номера клиента: SMS не уйдёт',
+  r_note_sms: 'В назначенный день клиенту уйдёт SMS (если долг ещё есть).', r_note_me: 'В назначенный день придёт напоминание в приложении и Telegram.', save: 'Сохранить', cancel: 'Отмена', overpay_q: 'Оплата больше долга. Излишек останется переплатой. Продолжить?',
+  rem_none: 'Напоминание не задано', rem_set: 'Поставить напоминание', rem_change: 'Изменить', rem_cancel: 'Убрать', rem_cancel_q: 'Убрать напоминание?', rem_p_sms: 'SMS будет отправлено', rem_p_me: 'Вам напомним', rem_sent: 'SMS отправлено', rem_test: 'Тест (SMS не ушло)', rem_due: 'Пора напомнить', rem_failed: 'SMS не отправлено', rem_retry: 'Попробует ещё раз',
+  c_new: 'Новый клиент', c_edit: 'Изменить клиента', c_name: 'Имя', c_name_ph: 'Например: Карим', c_phone: 'Телефон', c_note: 'Заметка', c_note_ph: 'Например: сосед, Чиланзар', c_del: 'Удалить клиента', c_del_q: 'Удалить клиента?', c_dup: 'Такой номер уже есть', c_open: 'Открыть',
+  p_title: 'Профиль', p_save: 'Сохранить', p_pass: 'Сменить пароль', p_old: 'Старый пароль', p_new: 'Новый пароль', p_changed: 'Пароль изменён', tg: 'Telegram', tg_on: 'подключён', tg_off: 'не подключён', tg_connect: 'Подключить Telegram', tg_test: 'Тестовое сообщение', tg_unlink: 'Отключить', tg_wait: 'Открываем Telegram...', tg_ok: 'Telegram подключён', tg_sent: 'Сообщение отправлено', tg_hint: 'Напоминания и результат SMS будут приходить и в Telegram.', tg_unlink_q: 'Отключить Telegram?',
+  p_sms: 'SMS-сервис', sms_off: 'не подключён', sms_test: 'тестовый режим (SMS не уходят)', sms_on: 'подключён', sms_used: function(u, q){ return 'В этом месяце: ' + u + ' / ' + q; }, p_export: 'Скачать данные (CSV)', p_logout: 'Выйти', logout_q: 'Выйти?', p_saved: 'Сохранено', p_privacy: 'Клиенты и суммы видны только вам.',
+  a_title: 'Администратор', a_shops: 'Магазины', a_sms_month: 'SMS в этом месяце', a_quota: 'Лимит SMS (в месяц)', a_block: 'Заблокировать', a_unblock: 'Разблокировать', a_newpass: 'Новый пароль', a_set_pass: 'Установить пароль', a_cust: 'клиентов', a_txn: 'записей', a_blocked: 'заблокирован', a_none: 'Магазинов пока нет', a_provider: 'Режим SMS',
+  net: 'Ошибка сети. Повторите', ok: 'Готово', added: 'Добавлено', paid: 'Оплата записана', removed: 'Отменено', rem_saved: 'Напоминание поставлено', rem_removed: 'Напоминание убрано', exit_dup: 'Открыть', back: 'Назад', sms_greet: function(n, shop, amt, ph){ return 'Уважаемый(ая) ' + n + '! За вами долг ' + amt + ' сум в магазине ' + shop + '. Просим оплатить.' + (ph ? ' Тел: +' + ph : ''); }, ago_today: 'сегодня'
+}};
+/* ---------- yordamchilar ---------- */
+function ls(k, v){ try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+var lang = ls('lang') || (/^ru/i.test(navigator.language || '') ? 'ru' : 'uz');
+function t(k){ var v = T[lang][k]; return v === undefined ? (T.uz[k] === undefined ? k : T.uz[k]) : v; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function money(n){ n = Math.round(Number(n) || 0); var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'); return (n < 0 ? '\u2212' : '') + s; }
+function fmtInput(v){ var d = String(v || '').replace(/\D/g, '').replace(/^0+/, '').slice(0, 12); return d.replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function digits(v){ return String(v || '').replace(/\D/g, ''); }
+function fmtPhoneIn(v){ var d = digits(v); if (d.indexOf('998') === 0 && d.length > 9) d = d.slice(3); d = d.slice(0, 9); var o = d.slice(0, 2); if (d.length > 2) o += ' ' + d.slice(2, 5); if (d.length > 5) o += ' ' + d.slice(5, 7); if (d.length > 7) o += ' ' + d.slice(7, 9); return o; }
+function showPhone(d){ d = String(d || ''); return d.length === 12 ? '+998 ' + d.slice(3, 5) + ' ' + d.slice(5, 8) + ' ' + d.slice(8, 10) + ' ' + d.slice(10) : d; }
+function localPhone(d){ d = String(d || ''); return d.length === 12 ? fmtPhoneIn(d.slice(3)) : d; }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function fmtDT(iso){ var d = new Date(iso); if (isNaN(d)) return ''; return d.getDate() + '-' + MON[lang][d.getMonth()] + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function fmtD(s){ var p = String(s || '').split('-'); return p.length === 3 ? Number(p[2]) + '-' + MON[lang][Number(p[1]) - 1] : s; }
+function norm(s){ return String(s || '').toLowerCase().replace(/[\u02bb\u02bc'`\u2019\u2018\u2032]/g, '').replace(/\u0451/g, '\u0435'); }
+function hue(s){ var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+function av(name){ var n = String(name || '?').trim(); return '<span class="av" style="background:hsl(' + hue(n) + ',45%,42%)">' + esc(n.charAt(0).toUpperCase() || '?') + '</span>'; }
+function $(s){ return document.querySelector(s); }
+function toast(m){ var el = $('#toast'); el.textContent = m; el.className = 'show'; clearTimeout(toast.h); toast.h = setTimeout(function(){ el.className = ''; }, Math.max(2600, String(m).length * 55)); }
+function todayLocal(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function smsBody(name, bal){ var me = S.d && S.d.me || {}; return t('sms_greet')(name, me.shop_name || '', money(bal).replace(/\u00a0/g, ' '), me.phone || ''); }
+function smsHref(phone, body){ return 'sms:+' + phone + '?&body=' + encodeURIComponent(body); }
+var BELL = '\u{1F514}';
+
+/* ---------- holat va API ---------- */
+var S = { token: ls('tok') || '', d: null, view: 'home', q: '', filter: 'all', sort: ls('sort') || 'debt', cust: null, sh: null, tab: 'login', installEv: null, admin: null, tgHint: false, busy: false };
+var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone;
+var STANDALONE = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone;
+function api(method, url, body){
+  var h = { 'Content-Type': 'application/json', 'X-Lang': lang };
+  if (S.token) h.Authorization = 'Bearer ' + S.token;
+  return fetch(url, { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if (r.ok) return j;
+      var e = new Error(j.error || t('net')); e.status = r.status; e.data = j;
+      if (r.status === 401 && S.token && url !== '/api/login') { logout(true); }
+      throw e;
+    });
+  }, function(){ var e = new Error(t('net')); e.status = 0; throw e; });
+}
+function setToken(tok){ S.token = tok; ls('tok', tok); }
+function logout(silent){ setToken(''); ls('tok', null); S.d = null; S.cust = null; S.view = 'home'; closeSheet(); if (!silent) toast(t('ok')); render(); }
+function load(){ return api('GET', '/api/data').then(function(d){ S.d = d; return d; }); }
+
+/* ---------- ko'rinish ---------- */
+function render(){
+  var app = $('#app');
+  if (!S.token || !S.d) { app.innerHTML = authHtml(); return; }
+  if (S.d.me.role === 'admin') { app.innerHTML = adminHtml(); return; }
+  if (S.view === 'cust' && S.cust) { app.innerHTML = custHtml(); return; }
+  app.innerHTML = homeHtml(); renderParts();
+}
+function logoSvg(cls){ return '<svg class="' + cls + '" viewBox="0 0 512 512"><use href="#logo"/></svg>'; }
+function installBtn(){
+  if (STANDALONE) return '';
+  if (S.installEv) return '<button class="btn ghost install" data-act="install">\u{1F4F2} ' + esc(t('install')) + '</button>';
+  if (IOS) return '<div class="note">\u{1F4F2} ' + esc(t('ios_hint')) + '</div>';
+  return '';
+}
+function langBtns(){ return '<div class="langs"><button data-act="lang" data-v="uz" class="' + (lang === 'uz' ? 'on' : '') + '">O\u2018zbekcha</button><button data-act="lang" data-v="ru" class="' + (lang === 'ru' ? 'on' : '') + '">Русский</button></div>'; }
+function authHtml(){
+  var reg = S.tab === 'reg';
+  return '<div class="auth">' + logoSvg('logo') + '<h1>Nasiya Daftar</h1><div class="tag2">' + esc(t('tag')) + '</div>' +
+    '<div class="tabs"><button data-act="tab" data-v="login" class="' + (reg ? '' : 'on') + '">' + esc(t('login_t')) + '</button><button data-act="tab" data-v="reg" class="' + (reg ? 'on' : '') + '">' + esc(t('reg_t')) + '</button></div>' +
+    (S.tgHint ? '<div class="note">' + esc(t('tg_unlinked')) + '</div>' : '') +
+    '<form id="authForm" autocomplete="on">' +
+    (reg ? '<label class="l">' + esc(t('f_shop')) + '</label><input class="in" id="aShop" maxlength="60" placeholder="' + esc(t('f_shop_ph')) + '" autocomplete="organization">' +
+           '<label class="l">' + esc(t('f_shopphone')) + '</label><div class="pf"><span>+998</span><input class="in" id="aPhone" inputmode="tel" placeholder="90 123 45 67" data-in="phone" autocomplete="tel-national"></div><div class="hint">' + esc(t('hint_shopphone')) + '</div>' : '') +
+    '<label class="l">' + esc(t('f_login')) + '</label><input class="in" id="aLogin" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username"' + (reg ? '' : '') + '>' +
+    (reg ? '<div class="hint">' + esc(t('login_hint')) + '</div>' : '') +
+    '<label class="l">' + esc(t('f_pass')) + '</label><input class="in" id="aPass" type="password" autocomplete="' + (reg ? 'new-password' : 'current-password') + '">' +
+    (reg ? '<div class="hint">' + esc(t('pass_hint')) + '</div>' : '') +
+    '<div id="aErr"></div><div class="sp"></div><button class="btn" type="submit" id="aGo">' + esc(reg ? t('btn_reg') : t('btn_login')) + '</button></form>' +
+    installBtn() + langBtns() + '</div>';
+}
+function homeHtml(){
+  var me = S.d.me;
+  return '<div class="bar"><div class="bi">' + logoSvg('logo') + '<h1>' + esc(me.shop_name) + '</h1><button class="ib" data-act="profile" aria-label="Profil">\u2699\uFE0F</button></div></div>' +
+    '<div class="wrap"><div id="top"></div>' +
+    '<div class="search"><span class="ic">\u{1F50D}</span><input id="q" data-in="q" type="search" autocomplete="off" placeholder="' + esc(t('search_ph')) + '" value="' + esc(S.q) + '"><button class="x ' + (S.q ? '' : 'hide') + '" id="qx" data-act="qclear" aria-label="x">\u00d7</button></div>' +
+    '<div class="chips" id="chips"></div><div class="sortrow"><span id="cnt"></span><select id="sortSel" data-in="sort"><option value="debt">' + esc(t('s_debt')) + '</option><option value="name">' + esc(t('s_name')) + '</option><option value="recent">' + esc(t('s_recent')) + '</option></select></div>' +
+    '<div class="list" id="list"></div></div><button class="fab" data-act="addCust">+ ' + esc(t('add_cust')) + '</button>';
+}
+function renderParts(){
+  if (!S.d || S.view !== 'home' || !$('#top')) return;
+  var d = S.d, tt = d.totals, h = '<div class="stats"><div class="stat owed"><div class="l">' + esc(t('total_owed')) + '</div><div class="v">' + money(tt.owed) + '<small>' + esc(t('sum')) + '</small></div></div>' +
+    '<div class="stat"><div class="l">' + esc(t('debtors')) + '</div><div class="v">' + tt.debtors + '<small>/ ' + tt.customers + '</small></div></div></div>';
+  if (d.due.length) {
+    h += '<div class="card due"><h3>' + BELL + ' ' + esc(t('today_rem')) + ' (' + d.due.length + ')</h3>';
+    d.due.forEach(function(r){
+      var failed = r.status === 'failed', sub = failed ? '\u274C ' + t('sms_failed') + ': ' + (T[lang]['why_' + r.result] || r.result || '') : money(r.balance) + ' ' + t('sum') + (r.phone ? ' \u00b7 ' + showPhone(r.phone) : '');
+      h += '<div class="dr"><div class="mid"><div class="nm"><button data-act="openC" data-id="' + r.customer_id + '" style="font-weight:700;text-align:left">' + esc(r.name) + '</button></div><div class="sub">' + esc(sub) + '</div></div>';
+      if (failed) h += '<button class="mini" data-act="remRetry" data-id="' + r.id + '">\u21BB</button>';
+      else {
+        if (r.phone) h += '<a class="mini" href="tel:+' + esc(r.phone) + '">\u260E</a><a class="mini" href="' + esc(smsHref(r.phone, smsBody(r.name, r.balance))) + '">\u2709</a>';
+      }
+      h += '<button class="mini ok" data-act="remDone" data-id="' + r.id + '">\u2713</button></div>';
+    });
+    h += '</div>';
+  }
+  $('#top').innerHTML = h;
+  var hasRem = function(c){ return !!c.rem && (c.rem.status === 'pending' || c.rem.status === 'due' || c.rem.status === 'failed'); };
+  var nF = d.customers.filter(function(c){ return c.balance > 0; }).length, nR = d.customers.filter(hasRem).length;
+  $('#chips').innerHTML = [['all', t('f_all'), d.customers.length], ['debt', t('f_debt'), nF], ['rem', t('f_rem'), nR]].map(function(x){ return '<button class="chip ' + (S.filter === x[0] ? 'on' : '') + '" data-act="filter" data-v="' + x[0] + '">' + esc(x[1]) + ' ' + x[2] + '</button>'; }).join('');
+  $('#sortSel').value = S.sort;
+  renderList();
+}
+function visible(){
+  var term = norm(S.q).trim(), dg = digits(S.q);
+  var list = S.d.customers.filter(function(c){
+    if (S.filter === 'debt' && !(c.balance > 0)) return false;
+    if (S.filter === 'rem' && !(c.rem && (c.rem.status === 'pending' || c.rem.status === 'due' || c.rem.status === 'failed'))) return false;
+    if (!term) return true;
+    return norm(c.name).indexOf(term) >= 0 || (dg.length >= 3 && c.phone.indexOf(dg) >= 0) || norm(c.note).indexOf(term) >= 0;
+  });
+  list.sort(function(a, b){
+    if (S.sort === 'name') return a.name.localeCompare(b.name, 'ru');
+    if (S.sort === 'recent') return (b.last_at || '').localeCompare(a.last_at || '') || a.name.localeCompare(b.name, 'ru');
+    return (b.balance - a.balance) || a.name.localeCompare(b.name, 'ru');
+  });
+  return list;
+}
+function renderList(){
+  var el = $('#list'); if (!el) return;
+  var all = S.d.customers, list = visible();
+  $('#cnt').textContent = list.length + ' ' + t('cust_n');
+  if (!all.length) { el.innerHTML = '<div class="empty"><b>' + esc(t('empty_t')) + '</b>' + esc(t('empty_d')) + '</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty">' + esc(t('nofound')) + '</div>'; return; }
+  el.innerHTML = list.map(function(c){
+    var cls = c.balance > 0 ? 'debt' : c.balance < 0 ? 'pay' : 'zero', lab = c.balance > 0 ? t('c_debt') : c.balance < 0 ? t('c_prepaid') : '';
+    var bell = c.rem && (c.rem.status === 'pending' || c.rem.status === 'due' || c.rem.status === 'failed') ? '<span class="bell">' + BELL + '</span>' : '';
+    return '<button class="row" data-act="openC" data-id="' + c.id + '">' + av(c.name) + '<span class="mid"><span class="nm" style="display:block">' + esc(c.name) + bell + '</span><span class="sub" style="display:block">' + esc(c.phone ? showPhone(c.phone) : (c.note || '')) + '</span></span>' +
+      '<span class="amt ' + cls + '">' + (c.balance === 0 ? '0' : money(Math.abs(c.balance))) + '<small>' + esc(lab) + '</small></span></button>';
+  }).join('');
+}
+function remStatusLine(r){
+  if (!r) return '';
+  var on = fmtD(r.remind_on);
+  if (r.status === 'failed') return '\u274C ' + t('rem_failed') + ' (' + on + '): ' + (T[lang]['why_' + r.result] || r.result || '');
+  if (r.status === 'sent') return '\u2705 ' + t('rem_sent') + ': ' + (r.sent_at ? fmtDT(r.sent_at) : on) + (r.result === 'test' ? ' \u00b7 ' + t('rem_test') : '');
+  if (r.status === 'due') return '\u23F0 ' + t('rem_due') + ': ' + on;
+  var mode = r.mode === 'sms' ? t('rem_p_sms') : t('rem_p_me');
+  return BELL + ' ' + on + ' \u00b7 ' + mode + (r.status === 'pending' && r.result ? ' \u00b7 ' + t('rem_retry') : '');
+}
+function custHtml(){
+  var c = S.cust, cu = c.customer, bal = c.balance, cls = bal > 0 ? 'debtc' : bal < 0 ? 'payc' : '', lbl = bal > 0 ? t('c_debt') : bal < 0 ? t('c_prepaid') : t('c_clear');
+  var act = c.reminders.filter(function(r){ return r.status === 'pending' || r.status === 'sending' || r.status === 'due' || r.status === 'failed'; })[0];
+  var last = !act && c.reminders[0] && c.reminders[0].status === 'sent' ? c.reminders[0] : null;
+  // yozuvlar tarixi: har bir yozuvdan keyingi qoldiq
+  var run = {}, acc = 0; c.txns.slice().reverse().forEach(function(x){ if (!x.voided) acc += x.kind === 'debt' ? x.amount : -x.amount; run[x.id] = acc; });
+  var hist = c.txns.length ? c.txns.map(function(x){
+    return '<div class="hrow ' + (x.voided ? 'void' : '') + '"><div class="ic ' + (x.kind === 'debt' ? 'd' : 'p') + '">' + (x.kind === 'debt' ? '+' : '\u2212') + '</div><div class="mid"><div class="a">' + (x.kind === 'debt' ? '+' : '\u2212') + money(x.amount) + (x.voided ? '<span class="tag">' + esc(t('voided')) + '</span>' : '') + '</div>' +
+      '<div class="n">' + esc(fmtDT(x.created_at)) + (x.note ? ' \u00b7 ' + esc(x.note) : '') + (x.voided ? '' : ' \u00b7 ' + esc(t('bal_after')) + ' ' + money(run[x.id])) + '</div></div>' +
+      (x.voided ? '' : '<button class="del" data-act="void" data-id="' + x.id + '" aria-label="x">\u{1F5D1}</button>') + '</div>';
+  }).join('') : '<div class="empty" style="padding:16px">' + esc(t('nohist')) + '</div>';
+  return '<div class="bar"><div class="bi"><button class="ib" data-act="back" aria-label="' + esc(t('back')) + '">\u2190</button><h1>' + esc(cu.name) + '</h1><button class="ib" data-act="editCust" aria-label="' + esc(t('c_edit')) + '">\u270E</button></div></div>' +
+    '<div class="wrap"><div class="hero"><div class="lbl ' + cls + '">' + esc(lbl) + '</div><div class="big ' + cls + '">' + (bal === 0 ? '0' : money(Math.abs(bal))) + '<small>' + esc(t('sum')) + '</small></div>' +
+    (cu.phone ? '<div class="contact"><a class="btn ghost sm" href="tel:+' + esc(cu.phone) + '">\u260E ' + esc(showPhone(cu.phone)) + '</a>' + (bal > 0 ? '<a class="btn ghost sm" style="flex:none;width:auto;padding:0 16px" href="' + esc(smsHref(cu.phone, smsBody(cu.name, bal))) + '">\u2709 SMS</a>' : '') + '</div>' : '') +
+    (cu.note ? '<div class="hint" style="margin-top:10px">' + esc(cu.note) + '</div>' : '') + '</div>' +
+    '<div class="two" style="margin-top:12px"><button class="btn debt" data-act="txn" data-k="debt">' + esc(t('b_debt')) + '</button><button class="btn pay" data-act="txn" data-k="pay">' + esc(t('b_pay')) + '</button></div>' +
+    '<div class="card" style="margin-top:12px"><div style="font-weight:700;margin-bottom:2px">' + BELL + ' ' + esc(t('remind')) + '</div>' +
+    (act ? '<div class="remcard ' + (act.status === 'failed' ? 'bad' : '') + '"><div class="t">' + esc(remStatusLine(act)) + '</div><button class="mini" data-act="remSet">' + esc(t('rem_change')) + '</button><button class="mini" data-act="remDel">\u00d7</button></div>' :
+      (last ? '<div class="hint">' + esc(remStatusLine(last)) + '</div>' : '<div class="hint">' + esc(t('rem_none')) + '</div>') + '<div class="sp"></div><button class="btn ghost sm" data-act="remSet">' + esc(t('rem_set')) + '</button>') + '</div>' +
+    '<div class="sec">' + esc(t('hist')) + '</div><div class="card" style="margin-top:0;padding:4px 14px">' + hist + '</div></div>';
+}
+
+/* ---------- oynalar (sheet) ---------- */
+function openSheet(html){ $('#sheet').innerHTML = html; $('#back').className = 'open'; document.body.style.overflow = 'hidden'; }
+function closeSheet(){ S.sh = null; $('#back').className = ''; document.body.style.overflow = ''; }
+function sheetHead(title){ return '<div class="sh"><h2>' + esc(title) + '</h2><button class="cl" data-act="close" aria-label="x">\u00d7</button></div>'; }
+function smsAvail(phone){ return !!(S.d.sms.provider && phone && S.d.sms.quota > 0); }
+function remPicker(sh){
+  var h = '<label class="l">' + esc(t('remind')) + '</label><div class="chiprow">';
+  [['', t('r_none')], ['3', t('r_days')(3)], ['7', t('r_days')(7)], ['14', t('r_days')(14)], ['30', t('r_days')(30)], ['date', t('r_date')]].forEach(function(x){
+    var on = x[0] === '' ? (sh.rem === '') : (sh.rem === x[0]);
+    h += '<button type="button" class="chip ' + (on ? 'on' : '') + '" data-act="remPick" data-v="' + x[0] + '">' + esc(x[1]) + '</button>';
+  });
+  h += '</div>';
+  if (sh.rem === 'date') h += '<div class="sp"></div><input class="in" type="date" id="fDate" data-in="remDate" min="' + todayLocal() + '" value="' + esc(sh.remDate) + '">';
+  if (sh.rem !== '') {
+    var okSms = smsAvail(sh.phone);
+    h += '<div class="sp"></div><div class="seg"><button type="button" data-act="remMode" data-v="sms" class="' + (sh.mode === 'sms' ? 'on' : '') + '"' + (okSms ? '' : ' disabled') + '>' + esc(t('r_sms')) + '</button><button type="button" data-act="remMode" data-v="notify" class="' + (sh.mode === 'notify' ? 'on' : '') + '">' + esc(t('r_me')) + '</button></div>';
+    h += '<div class="hint">' + esc(!S.d.sms.provider ? t('r_sms_off') : !sh.phone ? t('r_need_phone') : (sh.mode === 'sms' ? t('r_note_sms') : t('r_note_me'))) + (!okSms && sh.mode === 'notify' ? '' : '') + '</div>';
+  }
+  return h;
+}
+function txnSheet(kind){
+  var c = S.cust, ph = c.customer.phone;
+  S.sh = { type: 'txn', kind: kind, amount: '', note: '', rem: '', remDate: '', mode: smsAvail(ph) ? 'sms' : 'notify', phone: ph, bal: c.balance };
+  renderTxn();
+}
+function renderTxn(){
+  var sh = S.sh, pay = sh.kind === 'pay';
+  openSheet(sheetHead(pay ? t('t_pay') : t('t_debt')) +
+    '<label class="l">' + esc(t('amount')) + ' (' + esc(t('sum')) + ')</label><input class="in big" id="fAmt" data-in="amount" inputmode="numeric" autocomplete="off" placeholder="0" value="' + esc(fmtInput(sh.amount)) + '">' +
+    (pay && sh.bal > 0 ? '<div class="sp"></div><button type="button" class="chip" data-act="payAll">' + esc(t('pay_all')) + ': ' + money(sh.bal) + '</button>' : '') +
+    '<label class="l">' + esc(t('note')) + '</label><input class="in" id="fNote" data-in="note" maxlength="200" placeholder="' + esc(pay ? t('note_pay') : t('note_debt')) + '" value="' + esc(sh.note) + '">' +
+    (pay ? '' : remPicker(sh)) + '<div id="fErr"></div><div class="sp"></div><div class="two"><button class="btn ghost" data-act="close">' + esc(t('cancel')) + '</button><button class="btn ' + (pay ? 'pay' : 'debt') + '" data-act="txnSave" id="fGo">' + esc(t('save')) + '</button></div>');
+  var a = $('#fAmt'); if (a && !sh.amount) setTimeout(function(){ try { a.focus(); } catch (e) {} }, 60);
+}
+function remSheet(){
+  var c = S.cust; S.sh = { type: 'rem', rem: '7', remDate: '', mode: smsAvail(c.customer.phone) ? 'sms' : 'notify', phone: c.customer.phone };
+  renderRem();
+}
+function renderRem(){
+  var sh = S.sh; if (sh.rem === '') sh.rem = '7';
+  var pick = remPicker(sh).replace(/<button type="button" class="chip (on)?" data-act="remPick" data-v="">[^<]*<\/button>/, '');
+  openSheet(sheetHead(t('rem_set')) + pick + '<div id="fErr"></div><div class="sp"></div><div class="two"><button class="btn ghost" data-act="close">' + esc(t('cancel')) + '</button><button class="btn" data-act="remSave" id="fGo">' + esc(t('save')) + '</button></div>');
+}
+function custForm(c){
+  S.sh = { type: 'cust', id: c ? c.id : 0 };
+  openSheet(sheetHead(c ? t('c_edit') : t('c_new')) +
+    '<label class="l">' + esc(t('c_name')) + '</label><input class="in" id="cName" maxlength="80" placeholder="' + esc(t('c_name_ph')) + '" value="' + esc(c ? c.name : '') + '" autocomplete="off">' +
+    '<label class="l">' + esc(t('c_phone')) + '</label><div class="pf"><span>+998</span><input class="in" id="cPhone" inputmode="tel" data-in="phone" placeholder="90 123 45 67" value="' + esc(c ? localPhone(c.phone) : '') + '" autocomplete="off"></div>' +
+    '<label class="l">' + esc(t('c_note')) + '</label><input class="in" id="cNote" maxlength="200" placeholder="' + esc(t('c_note_ph')) + '" value="' + esc(c ? c.note : '') + '" autocomplete="off">' +
+    '<div id="fErr"></div><div class="sp"></div><div class="two"><button class="btn ghost" data-act="close">' + esc(t('cancel')) + '</button><button class="btn" data-act="custSave" id="fGo">' + esc(t('save')) + '</button></div>' +
+    (c && S.cust && S.cust.balance === 0 ? '<div class="sp"></div><button class="btn danger sm" data-act="custDel">' + esc(t('c_del')) + '</button>' : ''));
+  var n = $('#cName'); if (n && !c) setTimeout(function(){ try { n.focus(); } catch (e) {} }, 60);
+}
+function profileSheet(){
+  var d = S.d, me = d.me, s = d.sms;
+  S.sh = { type: 'profile' };
+  openSheet(sheetHead(t('p_title')) +
+    '<label class="l">' + esc(t('f_shop')) + '</label><input class="in" id="pShop" maxlength="60" value="' + esc(me.shop_name) + '">' +
+    '<label class="l">' + esc(t('f_shopphone')) + '</label><div class="pf"><span>+998</span><input class="in" id="pPhone" inputmode="tel" data-in="phone" value="' + esc(localPhone(me.phone)) + '"></div><div class="hint">' + esc(t('hint_shopphone')) + '</div>' +
+    '<label class="l">' + (lang === 'ru' ? 'Язык' : 'Til') + '</label><div class="seg"><button type="button" data-act="pLang" data-v="uz" class="' + (lang === 'uz' ? 'on' : '') + '">O\u2018zbekcha</button><button type="button" data-act="pLang" data-v="ru" class="' + (lang === 'ru' ? 'on' : '') + '">Русский</button></div>' +
+    '<div id="pErr"></div><div class="sp"></div><button class="btn" data-act="profSave">' + esc(t('p_save')) + '</button>' +
+    '<div class="sec">' + esc(t('tg')) + '</div><div class="kv"><span>' + esc(t('tg')) + '</span><b>' + esc(me.tg ? t('tg_on') : t('tg_off')) + '</b></div>' +
+    (d.tg_bot ? (me.tg ? '<div class="two"><button class="btn ghost sm" data-act="tgTest">' + esc(t('tg_test')) + '</button><button class="btn ghost sm" data-act="tgUnlink">' + esc(t('tg_unlink')) + '</button></div>' : '<button class="btn sm" data-act="tgConnect">' + esc(t('tg_connect')) + '</button>') + '<div class="hint">' + esc(t('tg_hint')) + '</div>' : '') +
+    '<div class="sec">' + esc(t('p_sms')) + '</div><div class="kv"><span>' + esc(t('p_sms')) + '</span><b>' + esc(s.provider === 'eskiz' ? t('sms_on') : s.provider === 'test' ? t('sms_test') : t('sms_off')) + '</b></div>' +
+    (s.provider ? '<div class="kv"><span>' + esc(t('sms_used')(s.used, s.quota).split(':')[0]) + '</span><b>' + s.used + ' / ' + s.quota + '</b></div>' : '') +
+    '<div class="sec">' + esc(t('p_pass')) + '</div><input class="in" id="pOld" type="password" placeholder="' + esc(t('p_old')) + '" autocomplete="current-password"><div class="sp"></div><input class="in" id="pNew" type="password" placeholder="' + esc(t('p_new')) + '" autocomplete="new-password"><div class="sp"></div><button class="btn ghost sm" data-act="passSave">' + esc(t('p_pass')) + '</button>' +
+    '<div class="sec"></div>' + installBtn() + '<div class="sp"></div><button class="btn ghost sm" data-act="export">\u2B07 ' + esc(t('p_export')) + '</button><div class="hint">' + esc(t('p_privacy')) + '</div><div class="sp"></div><button class="btn danger sm" data-act="logout">' + esc(t('p_logout')) + '</button>');
+}
+function adminHtml(){
+  var A = S.admin;
+  var h = '<div class="bar"><div class="bi">' + logoSvg('logo') + '<h1>' + esc(t('a_title')) + '</h1><button class="ib" data-act="logout" aria-label="x">\u23FB</button></div></div><div class="wrap">';
+  if (!A) { load2(); return h + '<div class="spin"><i></i></div></div>'; }
+  h += '<div class="stats"><div class="stat"><div class="l">' + esc(t('a_shops')) + '</div><div class="v">' + A.users.length + '</div></div><div class="stat"><div class="l">' + esc(t('a_sms_month')) + '</div><div class="v">' + A.total_sms + '</div></div></div>';
+  h += '<div class="hint" style="margin-top:8px">' + esc(t('a_provider')) + ': <b>' + esc(A.sms_provider || t('sms_off')) + '</b></div><div class="card" style="padding:4px 14px">';
+  h += A.users.length ? A.users.map(function(u){
+    return '<button class="shop" data-act="aEdit" data-id="' + u.id + '">' + av(u.shop_name) + '<span class="mid" style="flex:1;min-width:0"><span class="nm" style="display:block;font-weight:700">' + esc(u.shop_name) + (u.blocked ? ' <span class="pill r">' + esc(t('a_blocked')) + '</span>' : '') + '</span><span class="sub" style="display:block;font-size:13px;color:var(--mut)">' + esc(u.login) + ' \u00b7 ' + u.customers + ' ' + esc(t('a_cust')) + ' \u00b7 ' + u.txns + ' ' + esc(t('a_txn')) + '</span></span><span class="pill">SMS ' + u.sms_month + '/' + u.sms_quota + '</span></button>';
+  }).join('') : '<div class="empty">' + esc(t('a_none')) + '</div>';
+  return h + '</div></div>';
+}
+function load2(){ api('GET', '/api/admin/users').then(function(r){ S.admin = r; render(); }).catch(function(e){ toast(e.message); }); }
+function adminSheet(id){
+  var u = S.admin.users.filter(function(x){ return x.id === id; })[0]; if (!u) return;
+  S.sh = { type: 'admin', id: id };
+  openSheet(sheetHead(u.shop_name) + '<div class="kv"><span>Login</span><b>' + esc(u.login) + '</b></div><div class="kv"><span>' + esc(t('f_shopphone')) + '</span><b>' + esc(showPhone(u.phone) || '-') + '</b></div><div class="kv"><span>' + esc(t('a_cust')) + ' / ' + esc(t('a_txn')) + '</span><b>' + u.customers + ' / ' + u.txns + '</b></div><div class="kv"><span>Telegram</span><b>' + esc(u.tg ? t('tg_on') : t('tg_off')) + '</b></div>' +
+    '<label class="l">' + esc(t('a_quota')) + '</label><input class="in" id="aQuota" inputmode="numeric" value="' + u.sms_quota + '"><div class="hint">' + esc(t('a_sms_month')) + ': ' + u.sms_month + '</div><div class="sp"></div><button class="btn sm" data-act="aSaveQuota">' + esc(t('save')) + '</button>' +
+    '<label class="l">' + esc(t('a_newpass')) + '</label><input class="in" id="aNewPass" type="text" autocomplete="off"><div class="sp"></div><button class="btn ghost sm" data-act="aPass">' + esc(t('a_set_pass')) + '</button>' +
+    '<div class="sp"></div><button class="btn ' + (u.blocked ? '' : 'danger') + ' sm" data-act="aBlock">' + esc(u.blocked ? t('a_unblock') : t('a_block')) + '</button><div id="fErr"></div>');
+}
+
+/* ---------- amallar ---------- */
+function openCustomer(id){
+  return api('GET', '/api/customers/' + id).then(function(c){ S.cust = c; S.view = 'cust'; render(); window.scrollTo(0, 0); }).catch(function(e){ toast(e.message); });
+}
+function refreshAll(){
+  return load().then(function(){ if (S.view === 'cust' && S.cust) return api('GET', '/api/customers/' + S.cust.customer.id).then(function(c){ S.cust = c; }); }).then(render);
+}
+function errBox(msg){ var el = $('#fErr') || $('#pErr') || $('#aErr'); if (el) el.innerHTML = msg ? '<div class="err">' + esc(msg) + '</div>' : ''; else if (msg) toast(msg); }
+function lockBtn(id, on){ var b = $(id); if (b) b.disabled = !!on; }
+function remSpec(sh){
+  if (sh.rem === '' || sh.rem == null) return null;
+  if (sh.rem === 'date') return sh.remDate ? { date: sh.remDate, mode: sh.mode } : false;
+  return { days: Number(sh.rem), mode: sh.mode };
+}
+var ACT = {
+  lang: function(el){ lang = el.dataset.v; ls('lang', lang); document.documentElement.lang = lang; render(); },
+  tab: function(el){ S.tab = el.dataset.v; render(); },
+  install: function(){ var ev = S.installEv; if (!ev) return; ev.prompt(); if (ev.userChoice) ev.userChoice.then(function(){ S.installEv = null; render(); }); },
+  close: function(){ closeSheet(); },
+  qclear: function(){ S.q = ''; var q = $('#q'); if (q) { q.value = ''; q.focus(); } $('#qx').className = 'x hide'; renderList(); },
+  filter: function(el){ S.filter = el.dataset.v; renderParts(); },
+  addCust: function(){ custForm(null); },
+  openC: function(el){ closeSheet(); openCustomer(el.dataset.id); },
+  back: function(){ S.view = 'home'; S.cust = null; render(); load().then(renderParts).catch(function(){}); },
+  editCust: function(){ custForm(S.cust.customer); },
+  txn: function(el){ txnSheet(el.dataset.k); },
+  payAll: function(){ S.sh.amount = String(S.sh.bal); var a = $('#fAmt'); if (a) a.value = fmtInput(S.sh.amount); },
+  remPick: function(el){ S.sh.rem = el.dataset.v; if (S.sh.type === 'txn') renderTxn(); else renderRem(); },
+  remMode: function(el){ S.sh.mode = el.dataset.v; if (S.sh.type === 'txn') renderTxn(); else renderRem(); },
+  txnSave: function(){
+    var sh = S.sh, amount = Number(String(sh.amount).replace(/\D/g, ''));
+    if (!amount) { errBox(t('amount') + '?'); return; }
+    var rs = sh.kind === 'debt' ? remSpec(sh) : null; if (rs === false) { errBox(t('r_date') + '?'); return; }
+    if (sh.kind === 'pay' && amount > sh.bal && !window.confirm(t('overpay_q'))) return;
+    lockBtn('#fGo', true);
+    var body = { kind: sh.kind, amount: amount, note: sh.note }; if (rs) body.remind = rs;
+    api('POST', '/api/customers/' + S.cust.customer.id + '/txns', body).then(function(){ closeSheet(); toast(sh.kind === 'pay' ? t('paid') : t('added')); return refreshAll(); }).catch(function(e){ lockBtn('#fGo', false); errBox(e.message); });
+  },
+  remSet: function(){ remSheet(); },
+  remSave: function(){
+    var sh = S.sh, rs = remSpec(sh); if (!rs) { errBox(t('r_date') + '?'); return; }
+    lockBtn('#fGo', true);
+    api('POST', '/api/customers/' + S.cust.customer.id + '/reminder', rs).then(function(){ closeSheet(); toast(t('rem_saved')); return refreshAll(); }).catch(function(e){ lockBtn('#fGo', false); errBox(e.message); });
+  },
+  remDel: function(){ if (!window.confirm(t('rem_cancel_q'))) return; api('DELETE', '/api/customers/' + S.cust.customer.id + '/reminder').then(function(){ toast(t('rem_removed')); return refreshAll(); }).catch(function(e){ toast(e.message); }); },
+  remDone: function(el){ api('POST', '/api/reminders/' + el.dataset.id + '/done').then(function(){ return load(); }).then(renderParts).catch(function(e){ toast(e.message); }); },
+  remRetry: function(el){ api('POST', '/api/reminders/' + el.dataset.id + '/retry').then(function(){ toast(t('rem_retry')); return load(); }).then(renderParts).catch(function(e){ toast(e.message); }); },
+  void: function(el){ if (!window.confirm(t('void_q'))) return; api('DELETE', '/api/txns/' + el.dataset.id).then(function(){ toast(t('removed')); return refreshAll(); }).catch(function(e){ toast(e.message); }); },
+  custSave: function(){
+    var sh = S.sh, body = { name: $('#cName').value, phone: $('#cPhone').value, note: $('#cNote').value };
+    if (!body.name.trim()) { errBox(t('c_name') + '?'); return; }
+    lockBtn('#fGo', true);
+    var p = sh.id ? api('PUT', '/api/customers/' + sh.id, body) : api('POST', '/api/customers', body);
+    p.then(function(r){
+      closeSheet(); toast(t('ok'));
+      return load().then(function(){ if (!sh.id) return openCustomer(r.id); return refreshAll(); });
+    }).catch(function(e){
+      lockBtn('#fGo', false);
+      if (e.status === 409 && e.data && e.data.dup) { $('#fErr').innerHTML = '<div class="err">' + esc(e.message) + ': <b>' + esc(e.data.dup.name) + '</b> <button class="mini" style="margin-left:6px" data-act="openC" data-id="' + e.data.dup.id + '">' + esc(t('c_open')) + '</button></div>'; }
+      else errBox(e.message);
+    });
+  },
+  custDel: function(){ if (!window.confirm(t('c_del_q'))) return; api('DELETE', '/api/customers/' + S.sh.id).then(function(){ closeSheet(); S.view = 'home'; S.cust = null; toast(t('removed')); return load(); }).then(render).catch(function(e){ errBox(e.message); }); },
+  profile: function(){ profileSheet(); },
+  pLang: function(el){
+    var sh = $('#pShop'), ph = $('#pPhone'), keep = { shop: sh ? sh.value : null, phone: ph ? ph.value : null };
+    lang = el.dataset.v; ls('lang', lang); document.documentElement.lang = lang; profileSheet();
+    if (keep.shop !== null) $('#pShop').value = keep.shop; if (keep.phone !== null) $('#pPhone').value = keep.phone;
+    renderParts();
+  },
+  profSave: function(){
+    api('PUT', '/api/profile', { shop_name: $('#pShop').value, phone: $('#pPhone').value, lang: lang }).then(function(){ toast(t('p_saved')); return load(); }).then(function(){ closeSheet(); render(); }).catch(function(e){ errBox(e.message); });
+  },
+  passSave: function(){
+    api('POST', '/api/password', { old_password: $('#pOld').value, new_password: $('#pNew').value }).then(function(){ toast(t('p_changed')); $('#pOld').value = ''; $('#pNew').value = ''; }).catch(function(e){ errBox(e.message); });
+  },
+  tgConnect: function(){
+    toast(t('tg_wait'));
+    api('POST', '/api/tg/code').then(function(r){
+      try { if (tg && tg.openTelegramLink) tg.openTelegramLink(r.url); else window.open(r.url, '_blank', 'noopener'); } catch (e) { window.open(r.url, '_blank', 'noopener'); }
+      var n = 0, iv = setInterval(function(){ n++; if (n > 40 || !S.token) { clearInterval(iv); return; } load().then(function(d){ if (d.me.tg) { clearInterval(iv); toast(t('tg_ok')); if (S.sh && S.sh.type === 'profile') profileSheet(); } }).catch(function(){}); }, 3000);
+    }).catch(function(e){ toast(e.message); });
+  },
+  tgTest: function(){ api('POST', '/api/tg/test').then(function(){ toast(t('tg_sent')); }).catch(function(e){ toast(e.message); }); },
+  tgUnlink: function(){ if (!window.confirm(t('tg_unlink_q'))) return; api('POST', '/api/tg/unlink').then(function(){ return load(); }).then(function(){ profileSheet(); }).catch(function(e){ toast(e.message); }); },
+  export: function(){
+    fetch('/api/export', { headers: { Authorization: 'Bearer ' + S.token } }).then(function(r){ if (!r.ok) throw new Error(t('net')); return r.blob(); }).then(function(b){
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'nasiya-' + todayLocal() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }).catch(function(e){ toast(e.message); });
+  },
+  logout: function(){ if (window.confirm(t('logout_q'))) { S.admin = null; logout(); } },
+  aEdit: function(el){ adminSheet(Number(el.dataset.id)); },
+  aSaveQuota: function(){ var q = Number($('#aQuota').value); api('PUT', '/api/admin/users/' + S.sh.id, { sms_quota: q }).then(function(){ toast(t('p_saved')); closeSheet(); S.admin = null; render(); }).catch(function(e){ errBox(e.message); }); },
+  aPass: function(){ api('POST', '/api/admin/users/' + S.sh.id + '/password', { password: $('#aNewPass').value }).then(function(){ toast(t('p_changed')); $('#aNewPass').value = ''; }).catch(function(e){ errBox(e.message); }); },
+  aBlock: function(){ var u = S.admin.users.filter(function(x){ return x.id === S.sh.id; })[0]; api('PUT', '/api/admin/users/' + S.sh.id, { blocked: !u.blocked }).then(function(){ closeSheet(); S.admin = null; render(); }).catch(function(e){ errBox(e.message); }); }
+};
+document.addEventListener('click', function(e){
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if (!el) { if (e.target.id === 'back') closeSheet(); return; }
+  var f = ACT[el.dataset.act]; if (f) { e.preventDefault(); f(el); }
+});
+document.addEventListener('input', function(e){
+  var el = e.target, k = el.dataset && el.dataset.in; if (!k) return;
+  if (k === 'q') { S.q = el.value; var x = $('#qx'); if (x) x.className = 'x' + (S.q ? '' : ' hide'); renderList(); }
+  else if (k === 'phone') { el.value = fmtPhoneIn(el.value); }
+  else if (k === 'amount') { el.value = fmtInput(el.value); if (S.sh) S.sh.amount = el.value.replace(/\D/g, ''); }
+  else if (k === 'note') { if (S.sh) S.sh.note = el.value; }
+  else if (k === 'remDate') { if (S.sh) S.sh.remDate = el.value; }
+});
+document.addEventListener('change', function(e){
+  var el = e.target; if (el.dataset && el.dataset.in === 'sort') { S.sort = el.value; ls('sort', S.sort); renderList(); }
+  else if (el.dataset && el.dataset.in === 'remDate' && S.sh) S.sh.remDate = el.value;
+});
+document.addEventListener('submit', function(e){
+  if (e.target.id !== 'authForm') return; e.preventDefault();
+  var reg = S.tab === 'reg', go = $('#aGo'), err = $('#aErr'); err.innerHTML = '';
+  var body = { login: $('#aLogin').value, password: $('#aPass').value };
+  if (reg) { body.shop_name = $('#aShop').value; body.phone = $('#aPhone').value; body.lang = lang; }
+  go.disabled = true;
+  api('POST', reg ? '/api/register' : '/api/login', body).then(function(r){ setToken(r.token); return load(); }).then(function(){ S.view = 'home'; render(); })
+    .catch(function(x){ go.disabled = false; err.innerHTML = '<div class="err">' + esc(x.message) + '</div>'; if (!S.d) setToken(''); });
+});
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); S.installEv = e; if (!S.token || !S.d) render(); });
+window.addEventListener('appinstalled', function(){ S.installEv = null; STANDALONE = true; render(); });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.token && S.d && S.d.me.role === 'shop') load().then(function(){ if (S.view === 'home' && !S.sh) renderParts(); }).catch(function(){}); });
+setInterval(function(){ if (!document.hidden && S.token && S.d && S.d.me.role === 'shop' && !S.sh) load().then(function(){ if (S.view === 'home') renderParts(); }).catch(function(){}); }, 60000);
+
+/* ---------- ishga tushirish ---------- */
+function boot(){
+  document.documentElement.lang = lang;
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/sw.js').catch(function(){}); } catch (e) {} }
+  if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+  function tgLogin(){
+    if (!(tg && tg.initData)) return Promise.reject(new Error('no'));
+    return api('POST', '/api/auth/tg', { initData: tg.initData }).then(function(r){ setToken(r.token); return load(); });
+  }
+  var p = S.token ? load().catch(function(e){ if (e.status === 0) throw e; setToken(''); return tgLogin(); }) : tgLogin();
+  p.then(function(){ render(); }).catch(function(e){
+    if (e && e.status === 404) S.tgHint = true;
+    if (e && e.status === 0) { $('#app').innerHTML = '<div class="empty"><b>' + esc(t('net')) + '</b><button class="btn" style="margin-top:14px" onclick="location.reload()">\u21BB</button></div>'; return; }
+    render();
+  });
+}
+boot();
+})();
+</script>
+</body>
+</html>
